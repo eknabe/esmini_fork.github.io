@@ -766,6 +766,9 @@ Your browser does not support the video tag.
 <div class="paragraph">
 <p>The generated model can be saved, see: <a href="openscenegraph-3d-models.html#_export_generated_3d_model">Export generated 3D model</a>.</p>
 </div>
+<div class="paragraph">
+<p>Shadows will normally be projected onto the generated road network or the ground plane. If any <code>SceneGraphFile</code> is provided and is found to be flat, it will be used as the surface for shadows. Otherwise, if not flat, the fallback solution is to let shadow follow entity elevation.</p>
+</div>
 </div>
 <div class="sect3">
 <h4 id="_background_color">Background color</h4>
@@ -1854,7 +1857,7 @@ Scenarios corresponding to IDs (300:399): sim_rss.dat</pre>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-12 15:02:20 +0100
+Last updated 2026-11-23 11:05:44 +0100
 </div>
 </div>
 </body>

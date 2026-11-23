@@ -3204,8 +3204,34 @@ And Assessment Criteria Calculation</a></p>
 <p><a href="https://eclipse.dev/sumo/">SUMO</a> is a great open source traffic simulation tool. It has been integrated with esmini, making it possible to run SUMO simulations in esmini, and even mix or co-simulate SUMO vehicles with OpenSCENARIO vehicles.</p>
 </div>
 <div class="paragraph">
-<p><strong>NOTE:</strong> Even though SUMO has been linked with esmini for quite long, it&#8217;s on a experimental level and has not been used a lot. Hence, expect shortcomings and issues. The currently integrated SUMO version, as of esmini v2.37.1, is 1.6.0 while the current SUMO version is 1.19.0. There is plans to update SUMO version in esmini in a soon future.</p>
+<p>Integrated SUMO versions:</p>
 </div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">from esmini version</th>
+<th class="tableblock halign-left valign-top">SUMO version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">v3.12.0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">v1.28.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">v1.7</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">v1.6.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">before v1.7</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No SUMO support</p></td>
+</tr>
+</tbody>
+</table>
 <div class="paragraph">
 <p>This chapter explains how to create a SUMO simulation and then how to use it in esmini. For just using SUMO simulations there is no need to install SUMO, it is already embedded with esmini (as long as it has not been explicitly excluded, see <a href="build-guide.html#_slim_esmini_customize_configration">Slim esmini - customize configration</a>). Only to create SUMO content it has to be installed.</p>
 </div>
@@ -3419,7 +3445,7 @@ python tools/randomTrips.py ...</code></pre>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-13 08:03:28 +0100
+Last updated 2026-11-23 11:05:44 +0100
 </div>
 </div>
 </body>

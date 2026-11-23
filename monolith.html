@@ -804,7 +804,7 @@ table.CodeRay td.code{padding:0 0 0 .75em}
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="CodeRay highlight"><code>sudo apt install build-essential gdb ninja-build git pkg-config libgl1-mesa-dev libpthread-stubs0-dev libjpeg-dev libxml2-dev libpng-dev libtiff5-dev libgdal-dev libpoppler-dev libdcmtk-dev libgstreamer1.0-dev libgtk2.0-dev libcairo2-dev libpoppler-glib-dev libxrandr-dev libxinerama-dev curl cmake black</code></pre>
+<pre class="CodeRay highlight"><code>sudo apt install git build-essential cmake libgl1-mesa-dev libxrandr-dev libxinerama-dev libcairo2-dev</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -1242,6 +1242,9 @@ Your browser does not support the video tag.
 </div>
 <div class="paragraph">
 <p>The generated model can be saved, see: <a href="openscenegraph-3d-models.html#_export_generated_3d_model">Export generated 3D model</a>.</p>
+</div>
+<div class="paragraph">
+<p>Shadows will normally be projected onto the generated road network or the ground plane. If any <code>SceneGraphFile</code> is provided and is found to be flat, it will be used as the surface for shadows. Otherwise, if not flat, the fallback solution is to let shadow follow entity elevation.</p>
 </div>
 </div>
 <div class="sect3">
@@ -4956,8 +4959,34 @@ And Assessment Criteria Calculation</a></p>
 <p><a href="https://eclipse.dev/sumo/">SUMO</a> is a great open source traffic simulation tool. It has been integrated with esmini, making it possible to run SUMO simulations in esmini, and even mix or co-simulate SUMO vehicles with OpenSCENARIO vehicles.</p>
 </div>
 <div class="paragraph">
-<p><strong>NOTE:</strong> Even though SUMO has been linked with esmini for quite long, it&#8217;s on a experimental level and has not been used a lot. Hence, expect shortcomings and issues. The currently integrated SUMO version, as of esmini v2.37.1, is 1.6.0 while the current SUMO version is 1.19.0. There is plans to update SUMO version in esmini in a soon future.</p>
+<p>Integrated SUMO versions:</p>
 </div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">from esmini version</th>
+<th class="tableblock halign-left valign-top">SUMO version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">v3.12.0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">v1.28.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">v1.7</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">v1.6.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">before v1.7</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No SUMO support</p></td>
+</tr>
+</tbody>
+</table>
 <div class="paragraph">
 <p>This chapter explains how to create a SUMO simulation and then how to use it in esmini. For just using SUMO simulations there is no need to install SUMO, it is already embedded with esmini (as long as it has not been explicitly excluded, see <a href="build-guide.html#_slim_esmini_customize_configration">Slim esmini - customize configration</a>). Only to create SUMO content it has to be installed.</p>
 </div>
@@ -10185,7 +10214,7 @@ to<br>
 <p><a href="https://github.com/esmini/esmini/blob/master/scripts/generate_osg_libs.sh">esmini/scripts/generate_osg_libs.sh</a></p>
 </li>
 <li>
-<p><a href="https://github.com/esmini/esmini/blob/master/scripts/generate_sumo_libs.sh">esmini/scripts/generate_sumo_libs.sh</a></p>
+<p><a href="https://github.com/esmini/esmini-dependencies/blob/main/sumo/generate_sumo_libs.sh">esmini-dependencies/sumo/generate_sumo_libs.sh</a></p>
 </li>
 <li>
 <p><a href="https://github.com/esmini/esmini-dependencies/blob/main/osi/generate_osi_3_5_libs.sh">esmini-dependencies/osi/generate_osi_3_5_libs.sh</a></p>
@@ -10193,13 +10222,13 @@ to<br>
 <li>
 <p><a href="https://github.com/esmini/esmini-dependencies/blob/main/osi/generate_osi_3_8_libs.sh">esmini-dependencies/osi/generate_osi_3_8_libs.sh</a></p>
 </li>
+<li>
+<p><a href="https://github.com/esmini/esmini-dependencies/blob/main/implot/generate_implot_libs.sh">esmini-dependencies/implot/generate_implot_libs.sh</a></p>
+</li>
+<li>
+<p><a href="https://github.com/esmini/esmini-dependencies/blob/main/proj/generate_proj_9_8_libs.sh">esmini-dependencies/proj/generate_proj_9_8_libs.sh</a></p>
+</li>
 </ul>
-</div>
-<div class="paragraph">
-<p>or this script that builds all <code>sumo</code> and <code>osg</code> libs, combining a selection of the above ones:</p>
-</div>
-<div class="paragraph">
-<p><a href="https://github.com/esmini/esmini/blob/master/scripts/generate_osi_sumo_osg_libs.sh">scripts/generate_sumo_osg_libs.sh</a></p>
 </div>
 <div class="sect3">
 <h4 id="_external_dependency_details">External dependency details</h4>
@@ -10265,13 +10294,83 @@ to<br>
 <div class="paragraph">
 <p>Linux Ubuntu</p>
 </div>
+<div class="paragraph">
+<p>For most use-cases, install the following packages (default configuration):</p>
+</div>
 <div class="listingblock">
 <div class="content">
-<pre class="CodeRay highlight"><code>sudo apt install build-essential gdb ninja-build git pkg-config libgl1-mesa-dev libpthread-stubs0-dev libjpeg-dev libxml2-dev libpng-dev libtiff5-dev libgdal-dev libpoppler-dev libdcmtk-dev libgstreamer1.0-dev libgtk2.0-dev libcairo2-dev libpoppler-glib-dev libxrandr-dev libxinerama-dev curl cmake black</code></pre>
+<pre class="CodeRay highlight"><code data-lang="bash">sudo apt install git build-essential cmake libgl1-mesa-dev libxrandr-dev libxinerama-dev libcairo2-dev</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>Also, g++ version &gt;= 5 is needed for c++14 code support.</p>
+<p>See table below for more info on build configurations. Choose a package set based on your use case. Each set includes the packages from the previous set:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 14.2857%;">
+<col style="width: 42.8571%;">
+<col style="width: 42.8572%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Configuration</th>
+<th class="tableblock halign-left valign-top">Install command</th>
+<th class="tableblock halign-left valign-top">Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>esmini-run</code></p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="bash">-</code></pre>
+</div>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No dependencies required to run pre-built esmini, e.g. from release packages.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>esmini-slim</code></p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="bash">sudo apt install git build-essential cmake</code></pre>
+</div>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Build esmini without OSG and ImPlot support.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>esmini-default</code></p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="bash">sudo apt install git build-essential cmake libgl1-mesa-dev libxrandr-dev libxinerama-dev libcairo2-dev</code></pre>
+</div>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Build esmini with full functionality.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>esmini-developer</code></p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="bash">sudo apt install git build-essential cmake libgl1-mesa-dev libxrandr-dev libxinerama-dev libcairo2-dev gdb ninja-build</code></pre>
+</div>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Build esmini with full functionality, including the Ninja build executor and GDB for debugging.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>esmini-full</code></p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="bash">sudo apt install git build-essential cmake libgl1-mesa-dev libxrandr-dev libxinerama-dev libcairo2-dev gdb ninja-build pkg-config libpthread-stubs0-dev libjpeg-dev libxml2-dev libpng-dev libtiff5-dev libgdal-dev libpoppler-dev libdcmtk-dev libgstreamer1.0-dev libgtk2.0-dev libpoppler-glib-dev curl p7zip-full</code></pre>
+</div>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Build esmini with full functionality.<br>
+Run all scripts (e.g. build osg apps).<br>
+Run all examples from the user guide (e.g. create video clip from esmini runs).<br></p>
+<p class="tableblock">Python scripts require <code>pip install -r support/python/requirements.txt</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>g++ version &gt;= 7 is needed for c++17 code support.</p>
 </div>
 <div class="paragraph">
 <p>Windows and Mac: Install the <a href="https://cmake.org/">cmake</a> application</p>
@@ -10431,6 +10530,9 @@ In above example, <code>v3.5.0_2</code> reflects a tag that might change, use th
 </div>
 <div class="paragraph">
 <p>All options are enabled/True as default.</p>
+</div>
+<div class="paragraph">
+<p>SUMO is dependent on PROJ, so enabling SUMO will require PROJ to be enabled as well.</p>
 </div>
 <div class="paragraph">
 <p><strong>Note:</strong><br>
@@ -14924,15 +15026,15 @@ Note: This method may be blocked in web browser (generically avoiding proxy phis
 <h2 id="_version">19. Version</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>ESMINI_GIT_TAG=""<br>
-ESMINI_GIT_REV="v3.11.0-7-59b150f93"</p>
+<p>ESMINI_GIT_TAG="v3.12.0"<br>
+ESMINI_GIT_REV="v3.12.0-0-924bda07"</p>
 </div>
 </div>
 </div>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-12 14:38:57 +0100
+Last updated 2026-11-23 11:05:44 +0100
 </div>
 </div>
 </body>
