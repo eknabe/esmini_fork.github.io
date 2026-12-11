@@ -1361,37 +1361,13 @@ German example: <code>274=TYPE_SPEED_LIMIT_BEGIN</code></p>
 <div class="sect3">
 <h4 id="_dimensions_length_width_and_height">Dimensions: length, width and height</h4>
 <div class="paragraph">
-<p>An object has a bounding box defined by <code>length</code> (along the road s-axis at the object), <code>width</code> (lateral) and <code>height</code> (vertical). esmini resolves the three dimensions from several possible sources, in the following order of precedence:</p>
+<p>The object dimensions <code>length</code>, <code>width</code> and <code>height</code> are read from the <code>&lt;object&gt;</code> attributes. <code>length</code> and <code>width</code> describe the object&#8217;s longitudinal and lateral dimensions, relative to its heading. If <code>radius</code> is present without either <code>length</code> or <code>width</code>, both are set to the diameter; see <a href="#_circular_objects_radius">Circular objects (radius)</a>.</p>
 </div>
-<div class="olist arabic">
-<ol class="arabic">
-<li>
-<p><strong>Explicit attributes</strong> - <code>length</code>, <code>width</code> and <code>height</code> given on the <code>&lt;object&gt;</code> element are always used as-is.</p>
-</li>
-<li>
-<p><strong>radius</strong> - see <a href="#_circular_objects_radius">Circular objects (radius)</a> below.</p>
-</li>
-<li>
-<p><strong>3D model bounding box</strong> - if a 3D model is found and a dimension was <em>not</em> specified, esmini back-fills that dimension from the model&#8217;s bounding box (and logs an informational warning).</p>
-</li>
-<li>
-<p><strong>Default minimum</strong> - if a dimension is still unspecified (no attribute, no radius, no model), esmini falls back to a minimum of <strong>0.05 m</strong> so the object still has a (tiny but valid) non-zero extent.</p>
-</li>
-</ol>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<div class="title">Note</div>
-</td>
-<td class="content">
 <div class="paragraph">
-<p>The 0.05 m default is a fallback to avoid degenerate (zero-size) geometry. For meaningful visualization and OSI output you should specify the relevant dimensions, or rely on a 3D model that provides them.</p>
+<p>When the viewer uses a model or a box/cylinder stand-in, it fills dimensions that are near zero from that geometry&#8217;s bounding box and logs a warning. A stand-in is initially constructed with a minimum of 0.05 m per box dimension (and 0.05 m radius for a cylinder). Generated continuous-repeat outlines also use 0.05 m for width or height when both corresponding endpoints are near zero. These are geometry fallbacks, not a general parser or OSI default: missing object dimensions can remain zero.</p>
 </div>
-</td>
-</tr>
-</table>
+<div class="paragraph">
+<p>An outline does <strong>not</strong> automatically supply the object&#8217;s length and width. Its corners define the displayed shape, while the object dimensions remain those read from the attributes. For OSI, outline corners form the base polygon, length and width come from the object or repeat dimensions, and height is the average corner height. Thus an outline spanning 4 m by 2 m with no object dimensions can have an OSI length and width of zero, even though its polygon covers 4 m by 2 m. The OSI position uses the object/instance reference position in x/y, and the average corner base elevation plus half the average corner height in z; it is not recentered on the outline.</p>
 </div>
 </div>
 <div class="sect3">
@@ -1405,7 +1381,7 @@ German example: <code>274=TYPE_SPEED_LIMIT_BEGIN</code></p>
 <p>sets both <code>length</code> and <code>width</code> to the diameter (<code>2 × radius</code>) so box-based logic still works, and</p>
 </li>
 <li>
-<p>visualizes the object as a <strong>cylinder</strong> (rather than a box), with the given <code>height</code>.</p>
+<p>uses a <strong>cylinder</strong> stand-in (rather than a box), with the given <code>height</code>, if neither an applicable outline nor a 3D model is used.</p>
 </li>
 </ul>
 </div>
@@ -1416,23 +1392,26 @@ German example: <code>274=TYPE_SPEED_LIMIT_BEGIN</code></p>
 <div class="sect3">
 <h4 id="_3d_models_and_dimension_scaling">3D models and dimension scaling</h4>
 <div class="paragraph">
-<p>An object can reference a 3D model (via the <code>name</code> attribute, resolved to a <code>.osgb</code> file in the model search paths). How the model interacts with the dimensions:</p>
+<p>The viewer can load a 3D model using the object&#8217;s <code>name</code> as a filename; <code>.osgb</code> is appended if the name has no extension. It searches the model paths when the object has no authored outline, including for a circular object. Authored outlines take precedence over model lookup for single objects and discrete repeats. For a continuous repeat without an authored outline, a found model is repeated instead of displaying the generated continuous outline.</p>
+</div>
+<div class="paragraph">
+<p>For a single object using a model:</p>
 </div>
 <div class="ulist">
 <ul>
 <li>
-<p>If a dimension is <strong>omitted</strong>, it is taken from the model&#8217;s bounding box - the model is used at its native size along that axis.</p>
+<p>If a dimension is <strong>omitted or near zero</strong>, it is taken from the model&#8217;s bounding box - the model is used at its native size along that axis.</p>
 </li>
 <li>
-<p>If a dimension is <strong>specified</strong>, the model is <strong>scaled</strong> along that axis so that it exactly matches the specified value, i.e. scale factor = <code>specified_dimension / model_bounding_box_dimension</code>.</p>
+<p>If a dimension is <strong>above the near-zero threshold</strong>, the model is <strong>scaled</strong> along that axis to match it, i.e. scale factor = <code>object_dimension / model_bounding_box_dimension</code>.</p>
 </li>
 </ul>
 </div>
 <div class="paragraph">
-<p>This means a single 3D model can be reused at different sizes: specifying only <code>width</code> stretches/shrinks the model in the lateral direction while leaving length and height at their native (model) size, and so on. Specifying all three dimensions scales the model to the exact requested bounding box.</p>
+<p>This means a single 3D model can be reused at different sizes: specifying only <code>width</code> stretches/shrinks the model in the lateral direction while leaving length and height at their native (model) size, and so on. Specifying all three dimensions scales the model to the requested bounding box. For example, <code>radius="5"</code> without <code>length</code> or <code>width</code> makes both horizontal model dimensions 10 m; <code>height</code>, if positive, independently scales the vertical dimension.</p>
 </div>
 <div class="paragraph">
-<p>If no 3D model is found, esmini generates a stand-in primitive instead - a box (or a cylinder for circular objects) sized from the resolved dimensions.</p>
+<p>If no model is loaded, the viewer uses the applicable outline, or generates a box/cylinder stand-in. Model lookup and dimension back-filling are viewer operations; do not rely on them for headless OSI output.</p>
 </div>
 </div>
 <div class="sect3">
@@ -1472,7 +1451,7 @@ German example: <code>274=TYPE_SPEED_LIMIT_BEGIN</code></p>
 <div class="sect3">
 <h4 id="_repeated_objects">Repeated objects</h4>
 <div class="paragraph">
-<p>The <code>&lt;repeat&gt;</code> element instantiates an object many times along a stretch of road without listing each copy. Common uses: rows of trees, poles, guardrail segments or a continuous barrier. The repeat parameters (<code>s</code>, <code>length</code>, <code>distance</code>, <code>tStart</code>/<code>tEnd</code>, <code>widthStart</code>/<code>widthEnd</code>, <code>lengthStart</code>/<code>lengthEnd</code>, <code>heightStart</code>/<code>heightEnd</code>, <code>radiusStart</code>/<code>radiusEnd</code>, <code>zOffsetStart</code>/<code>zOffsetEnd</code>) are linearly interpolated from start to end along the repeat length, so instances can gradually change lateral offset, size and elevation.</p>
+<p>The <code>&lt;repeat&gt;</code> element instantiates an object many times along a stretch of road without listing each copy. Common uses: rows of trees, poles, guardrail segments or a continuous barrier. The start/end values for lateral offset, dimensions and elevation can be interpolated along the repeat length; <code>s</code>, <code>length</code> and <code>distance</code> define the repeat&#8217;s start, span and spacing. The first valid repeat is used for instance placement; continuous outlines may be generated for additional repeats.</p>
 </div>
 <div class="paragraph">
 <p>The <code>distance</code> attribute decides the repetition mode:</p>
@@ -1480,12 +1459,21 @@ German example: <code>274=TYPE_SPEED_LIMIT_BEGIN</code></p>
 <div class="ulist">
 <ul>
 <li>
-<p><strong><code>distance</code> &gt; 0</strong> - <strong>discrete copies</strong>: separate instances are placed every <code>distance</code> metres along <code>s</code>. Each copy is an independent object (3D model, box/cylinder, or outline) at its interpolated size and offset.</p>
+<p><strong><code>distance</code> &gt; 0</strong> - <strong>discrete copies</strong>: separate instances are placed every <code>distance</code> metres along <code>s</code>, using an outline if present, otherwise a model or stand-in. Repeat start/end dimensions can scale the copies; model and stand-in scaling follows the viewer path, while outline instances use the resolved object/repeat dimensions.</p>
 </li>
 <li>
-<p><strong><code>distance</code> = 0</strong> - <strong>continuous object</strong>: esmini treats the repeat as a single continuous shape and generates an outline (a quad strip following the road reference line) spanning the repeat length - suitable for continuous barriers, walls or curbs.</p>
+<p><strong><code>distance</code> = 0, no authored outline</strong> - <strong>continuous object</strong>: esmini sweeps a rectangular width/height profile along the road and generates an outline (a quad strip) spanning the repeat length. Repeat dimensions override the object&#8217;s dimensions; omitted dimensions inherit the object&#8217;s values.</p>
+</li>
+<li>
+<p><strong><code>distance</code> = 0, authored outline present</strong> - <strong>zero-gap copies</strong>: esmini preserves the outline and places individual instances, advancing by each scaled outline&#8217;s longitudinal extent along <code>s</code>. This also works when the bounding-box length is omitted. Outlines with no longitudinal extent are skipped with a warning. Instances are not clipped at the repeat end, but their origins remain within the repeat section and their longitudinal extents must fit on the road. Zero gap is nominal: curved roads and irregular end faces can produce gaps or overlaps.</p>
 </li>
 </ul>
+</div>
+<div class="paragraph">
+<p>For repeated models, unlike single models, object <code>length</code>, <code>width</code> and <code>radius</code> alone do not scale the model&#8217;s horizontal dimensions. The viewer uses repeat length/width values when present and adjusts longitudinal scale for the angle of the repeat line. Repeat height values scale the model vertically; omitted height endpoints default to the object&#8217;s <code>height</code>. Consequently, displayed model dimensions and resolved OSI dimensions can differ.</p>
+</div>
+<div class="paragraph">
+<p>For model or stand-in copies, <code>radiusStart</code>/<code>radiusEnd</code> scale both horizontal axes to the interpolated diameter, overriding repeat length/width scaling. These repeat radius values are not used to calculate the dimensions of resolved outline instances or their OSI bounding boxes.</p>
 </div>
 <div class="paragraph">
 <p>When the repeated object also has an <code>&lt;outline&gt;</code>, the corner type again determines the result of the repetition:</p>
@@ -1493,7 +1481,7 @@ German example: <code>274=TYPE_SPEED_LIMIT_BEGIN</code></p>
 <div class="ulist">
 <ul>
 <li>
-<p><strong>cornerRoad outline</strong> - each instance resolves its corners against the road reference line at that instance&#8217;s <code>s</code>. The repeated shapes therefore <strong>bend with the road</strong> and stay aligned to it.</p>
+<p><strong>cornerRoad outline</strong> - authored <code>(s, t)</code> coordinates are absolute road positions and are not offset by the object&#8217;s <code>s</code>/<code>t</code> or by the repeat&#8217;s initial <code>s</code>/<code>tStart</code>. Subsequent instances add the longitudinal repeat advancement and the change in the interpolated lateral position from <code>tStart</code>. Each corner is resolved against the road reference line, so the repeated shapes <strong>bend with the road</strong>.</p>
 </li>
 <li>
 <p><strong>cornerLocal outline</strong> - each instance keeps the <strong>rigid</strong> local shape; only its placement (position + heading) changes along the road. The shape itself is not distorted by curvature.</p>
@@ -1501,7 +1489,7 @@ German example: <code>274=TYPE_SPEED_LIMIT_BEGIN</code></p>
 </ul>
 </div>
 <div class="paragraph">
-<p>If a dimension grows along the repeat (e.g. an interpolated <code>width</code>), a cornerRoad outline edge is scaled accordingly so the shape continues to match the (scaled) footprint, while authored marking widths are preserved.</p>
+<p>If a dimension grows along the repeat (e.g. an interpolated <code>width</code>), both cornerRoad and cornerLocal outlines are scaled accordingly, while authored marking widths are preserved. Scaling is relative to the repeat&#8217;s start dimension when provided, otherwise to the object&#8217;s dimension. A cornerLocal outline scales about its local origin; a repeated cornerRoad outline scales its road-coordinate offsets from the repeat&#8217;s initial <code>(s, tStart)</code>. Corner base offsets and extrusion heights are scaled with height; the placement elevation is not. Outline scaling and zero-gap outline repetition are intentional compatibility behaviors; see <a href="known-deviations.html#deviations-opendrive">Known deviations / OpenDRIVE</a>.</p>
 </div>
 <div class="admonitionblock note">
 <table>
@@ -1511,7 +1499,7 @@ German example: <code>274=TYPE_SPEED_LIMIT_BEGIN</code></p>
 </td>
 <td class="content">
 <div class="paragraph">
-<p>Even when a repeat is treated as a continuous outline, the original object (and any referenced 3D model) is retained, so a 3D model can still be used for visualization if available.</p>
+<p>For a continuous repeat without an authored outline, the generated outline is retained even if the viewer loads a model. OSI reports that generated outline as segmented polygons rather than the viewer&#8217;s repeated models.</p>
 </div>
 </td>
 </tr>
@@ -1750,12 +1738,18 @@ German example: <code>274=TYPE_SPEED_LIMIT_BEGIN</code></p>
 <div class="sect3">
 <h4 id="_decision_overview">Decision overview</h4>
 <div class="paragraph">
-<p>The following flowchart summarizes how esmini decides an object&#8217;s shape and dimensions:</p>
+<p>The following flowchart shows briefly interpretation of object dimensions, outline and repeat elements:</p>
 </div>
 <div class="imageblock">
 <div class="content">
-<img src="https://mermaid.ink/svg/pako:eNptVMFy2jAQ%2FZUdnaHJtNNLZtJOgZCQkJBC24vhIKwFtpUljywnpJ78e1eWoG4oF7PWe293367ciNwqFBdio%2B1zvpPOw7fR0gD%2FvmSzEs1oPvlxBXb9E3O%2Fgn7%2FEwwaJxXVFVQl5rQhVJ9fI2PA57AUL1j1wFjQaLZ%2Bd%2FZMyu%2BWouUOs6UYvmgyCl0vAeASWgg%2F38MeovhSrE41n4lR%2F1Edsepka6zDxGaodKYHdYVv8F1VLjGwrxpbey4JQeGGH8d2rgKIE7eocZNbZ9CBfykxAcYBEF%2FPrVQt7jqbJbWN1expBS4c5bV7kr52uDqhTm0udcu9yea0JQU6vOlvnCwQUm2rTkmp7knzYQQFT09zqtocy550y77NvrMHEbUOKDJb%2FrNfdbBJ7y4b2D2cQZ7mA6Wjgjw9heQRPmyB00ZRgaYia053YBQhMbjtBnfd4LoN7huHJUr%2F1vmbeHpIO%2B129JAt2B0EuacKvP1bATxJXR%2BMmsa1MbaXmi8dVmh82phZxxYjQ49Q0e8wMx7wjgsK6qdS7FTLSSqP2VhqvZb5LyjIUFEXcP7u%2FCMUR8MeDo2EYNYNHrvBfUyhqPLS5Ahbx6ZgW4qB85TtK2%2F5iKrcoUdenZLYEKktz5P3vZS8LRWQYVppNbMVsBhfZ7YIjTpu%2FttUl0f9eTa0xpOpLd%2Ftw5WICcIK%2F8tnJ%2BLoEnmRLXizeCxkovBK9ESBrpCkxEUj%2FA6L8JnhQctae%2FH6%2BgcSe2M0" alt="Mermaid Diagram">
+<img src="https://mermaid.ink/svg/pako:eNp1lE1v2zAMhv8KoXMDDDtm2IY2abouWDM0a4fOzkGxGFuDLRmSnI8a%2Be%2BjZcvQ0s0XQxb5kHxJumWZFsimbFfqQ1Zw4%2BDHPFVAz3XynRuLoLe%2FMXMgZIXKSq3sBiaTT3DTGi5kY4E7Z%2BS2cQi1QYvKfT73gBuyg5Sd0F7BQboCSlQ5vbSho3BFyjxoltznShuEwFMCDtyozVuKQsKgCSB1QZona3Th0mO6S3Aa3sNxwMdUpb3bbbJErMnhBHVXsYhr7c1n3nDRXjeuoFQF6MaVUqENtc57g%2F5wGx8WXSTK3n%2B7ax%2BxRu6gItWD712fi0Jv8iWZS1uX%2FAT8ItgmMk%2BZkNZxlSHkhoAkiiu4gneDFPcjhewyg9SdgQKZriXa%2F8A%2BjoSvI%2BEVjZ7kvP43YREp%2BZA8SzxQLha5yQoqekct6motYXsCxatQxIO3X7Xf%2FF2puUAR9FhFxGU708pJ1WiaDOO1C2bLWNjHMdscFRoSRFCao%2BffCi6jAOvRcauP3WhmJ7IUaDZRMiHK09C%2BkMJTBHppU7Ygf%2BQZDd9R2umbzaEF0XvZVZqygfAS45%2BTlK0uffQejSEnO%2Bho5St%2BAJvxEn2Ybrwr7jJagk3EHLL61c%2B24k7uMSL4xtDEOM%2FYROWEZH4max%2BjbzY0Vqp86EBYsX69CpR54Trphg1jV6xCU3Ep2LRltLBV94MRuONN6dj5%2FAdfIm6%2F" alt="Mermaid Diagram">
 </div>
+</div>
+<div class="paragraph">
+<p>For each axis, near-zero dimensions are treated as missing. When using a model or box/cylinder, the viewer fills missing object dimensions from its geometry bounds; stand-in geometry has a minimum size. See <a href="#Dimensions: length">width and height</a> for details.</p>
+</div>
+<div class="paragraph">
+<p>The continuous outline is generated during parsing, even if a model is subsequently loaded. The viewer&#8217;s outline-based bounding-box views display the outline geometry itself, not a box calculated from its extents. <code>cornerRoad</code> follows road curvature; <code>cornerLocal</code> is rigid in the instance frame. OSI dimensions and polygons follow the separate rules described above.</p>
 </div>
 </div>
 <div class="sect3">
@@ -1790,7 +1784,10 @@ German example: <code>274=TYPE_SPEED_LIMIT_BEGIN</code></p>
 </code></p>
 </div>
 <div class="paragraph">
-<p>Each resolved repeat instance of a road object is emitted as a separate OSI stationary object. The first instance uses the object&#8217;s global ID; additional instances receive new global IDs.</p>
+<p>Each resolved discrete repeat instance is emitted as a separate OSI stationary object. Generated continuous-repeat outlines are instead split into polygon segments, each emitted as a stationary object. The reason for this split is OSI lacking Z value per vertex (instead of one long polygon at fixed level, esmini generates multiple parts, each at its own Z level). The first emitted object uses the object&#8217;s global ID; additional objects receive new global IDs.</p>
+</div>
+<div class="paragraph">
+<p>Barrier and railing objects additionally produce OSI lane boundaries of type <code>BARRIER</code>. For repeated objects with authored closed outlines, one polyline connects the instances' reference positions, with each point&#8217;s width and height taken from that instance. It does not trace the individual footprints or close the polyline; at least two instances are needed. Open outlines retain their vertex-based boundaries per instance. Without a repeat, boundaries follow the given outline vertices, including the closing edge of a closed outline. Generated continuous-repeat quad strips retain their centerline boundaries.</p>
 </div>
 </div>
 </div>
@@ -3445,7 +3442,7 @@ python tools/randomTrips.py ...</code></pre>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-23 11:05:44 +0100
+Last updated 2026-12-11 13:03:07 +0100
 </div>
 </div>
 </body>

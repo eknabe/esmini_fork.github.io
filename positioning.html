@@ -1371,6 +1371,9 @@ esmini supports two coordinate systems for the lateral distance action:</p>
 <div class="paragraph">
 <p>The reference point can be placed anywhere along the vehicle x-axis, relative mid rear axle, by specifying the Vehicle property <code>refpoint_x_offset</code>.</p>
 </div>
+<div class="paragraph">
+<p>When following a road, route, or trajectory, the reference point follows the specified path and the vehicle heading is adjusted according to the rear axle position. This heading adjustment preserves the reference point&#8217;s road coordinates.</p>
+</div>
 <div class="imageblock">
 <div class="content">
 <img src="https://github.com/esmini/esmini.github.io/raw/main/images/x_offset.png" alt="x offset">
@@ -1470,7 +1473,7 @@ This function returns <code>-1</code> if the object does not exist or the loaded
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-05 15:29:57 +0100
+Last updated 2026-12-08 15:43:04 +0100
 </div>
 </div>
 </body>

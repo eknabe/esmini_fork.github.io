@@ -578,11 +578,26 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 </div>
 <div class="sect2">
 <h3 id="deviations-opendrive">OpenDRIVE</h3>
+<div class="sect3">
+<h4 id="_repeating_objects_with_outlines">Repeating objects with outlines</h4>
 <div class="paragraph">
-<p>No known deviations are currently documented. This does not imply complete feature coverage or correctness.</p>
+<p>esmini permits scaling of authored outlines using the repeat&#8217;s <code>lengthStart</code>/<code>lengthEnd</code>, <code>widthStart</code>/<code>widthEnd</code>, and <code>heightStart</code>/<code>heightEnd</code> attributes. This allows repeated shapes to vary in size without duplicating their outline definitions.</p>
+</div>
+<div class="paragraph">
+<p>When an object has an authored outline and <code>repeat distance="0"</code>, esmini places individual outline instances with nominally zero longitudinal gap rather than deriving and sweeping a cross-section from an arbitrary outline. The placement step is the scaled outline&#8217;s extent along <code>s</code>; zero-extent outlines are skipped. Without an authored outline, <code>distance="0"</code> generates a continuous rectangular profile from the repeat/object width and height.</p>
+</div>
+<div class="paragraph">
+<p>For compatibility with older maps, repeated <code>cornerRoad</code> outlines remain supported alongside <code>cornerLocal</code> outlines.</p>
+</div>
+<div class="paragraph">
+<p>See <a href="scenario-features.html#_repeated_objects">Scenario features / Repeated objects</a> for placement and scaling details.</p>
+</div>
+<div class="paragraph">
+<p><strong>Standard reference:</strong> <a href="https://publications.pages.asam.net/standards/ASAM_OpenDRIVE/ASAM_OpenDRIVE_Specification/v1.9.0/specification/13_objects/13_04_repeating_objects.html">OpenDRIVE v1.9.0 / 13.4 Repeating objects</a>. The specification describes <code>distance="0"</code> as profile extrusion, requires repeated outlines to use <code>cornerLocal</code>, and disallows repeat dimension attributes for outlined objects.</p>
 </div>
 <div class="paragraph">
 <p>esmini-specific <code>userData</code> extensions, such as marking lateral offset, object color, and texture mapping, are documented in <a href="scenario-features.html#_road_objects">Scenario features / Road objects</a>. These use an extension mechanism and are not classified as deviations here.</p>
+</div>
 </div>
 </div>
 <div class="sect2">
@@ -608,7 +623,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-23 11:05:44 +0100
+Last updated 2026-12-11 09:46:03 +0100
 </div>
 </div>
 </body>
